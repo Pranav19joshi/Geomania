@@ -6,8 +6,8 @@ Centralised artifact resolver for GeoMania's two large binary files.
 Resolution order (LOCAL FIRST):
     1. Check for the local file at its well-known project-relative path.
        If it exists → return that path immediately (no network activity).
-    2. If the local file is absent → download / cache via hf_hub_download()
-       from JoshiPranav19/GeoMania on Hugging Face and return the cached path.
+    2. If the local file is absent → download it from JoshiPranav19/GeoMania
+       on Hugging Face straight to that same path, inside the project.
 
 Environment variables
 ---------------------
@@ -52,8 +52,8 @@ LOCAL_EMBEDDINGS_PATH = PROJECT_ROOT / "data"   / HF_EMBEDDINGS_FILENAME
 # Internal helper
 # ---------------------------------------------------------------------------
 
-def _hf_download(filename: str) -> Path:
-    """Download *filename* from HF_REPO_ID and return the cached path."""
+def _hf_download(filename: str, local_dir: Path) -> Path:
+    """Download *filename* from HF_REPO_ID into *local_dir* and return its path."""
     try:
         from huggingface_hub import hf_hub_download
     except ImportError as exc:
@@ -68,14 +68,13 @@ def _hf_download(filename: str) -> Path:
     print(f"[GeoMania]   repo: {HF_REPO_ID}")
     print(f"[GeoMania]   (this may take a while for large files)")
 
-    cached_path = hf_hub_download(
+    downloaded_path = hf_hub_download(
         repo_id=HF_REPO_ID,
         filename=filename,
         token=token,
-        # Use HF's default cache (~/.cache/huggingface/hub); do NOT force a
-        # local_dir so subsequent calls reuse the cache without re-downloading.
+        local_dir=local_dir,  # keep the file in the project, not ~/.cache
     )
-    return Path(cached_path)
+    return Path(downloaded_path)
 
 
 # ---------------------------------------------------------------------------
@@ -89,7 +88,7 @@ def get_model_path() -> Path:
     LOCAL FIRST: if ``models/best_finetuned_geolocation.pt`` exists relative
     to the project root, it is returned immediately without contacting
     Hugging Face.  Only when the local file is absent is hf_hub_download()
-    invoked.
+    invoked, and it saves the file to that path.
     """
     if LOCAL_MODEL_PATH.is_file():
         print(f"[GeoMania] Model artifact   : LOCAL")
@@ -98,10 +97,10 @@ def get_model_path() -> Path:
 
     print(f"[GeoMania] Local model not found: {LOCAL_MODEL_PATH}")
     print(f"[GeoMania] Downloading model from Hugging Face: {HF_REPO_ID}")
-    cached = _hf_download(HF_MODEL_FILENAME)
-    print(f"[GeoMania] Model artifact   : HUGGING FACE CACHE")
-    print(f"[GeoMania] Path             : {cached}")
-    return cached
+    downloaded = _hf_download(HF_MODEL_FILENAME, LOCAL_MODEL_PATH.parent)
+    print(f"[GeoMania] Model artifact   : DOWNLOADED")
+    print(f"[GeoMania] Path             : {downloaded}")
+    return downloaded
 
 
 def get_reference_embeddings_path() -> Path:
@@ -111,7 +110,7 @@ def get_reference_embeddings_path() -> Path:
     LOCAL FIRST: if ``data/final_reference_embeddings.pt`` exists relative
     to the project root, it is returned immediately without contacting
     Hugging Face.  Only when the local file is absent is hf_hub_download()
-    invoked.
+    invoked, and it saves the file to that path.
     """
     if LOCAL_EMBEDDINGS_PATH.is_file():
         print(f"[GeoMania] Reference embeddings : LOCAL")
@@ -120,7 +119,7 @@ def get_reference_embeddings_path() -> Path:
 
     print(f"[GeoMania] Local embeddings not found: {LOCAL_EMBEDDINGS_PATH}")
     print(f"[GeoMania] Downloading embeddings from Hugging Face: {HF_REPO_ID}")
-    cached = _hf_download(HF_EMBEDDINGS_FILENAME)
-    print(f"[GeoMania] Reference embeddings : HUGGING FACE CACHE")
-    print(f"[GeoMania] Path                 : {cached}")
-    return cached
+    downloaded = _hf_download(HF_EMBEDDINGS_FILENAME, LOCAL_EMBEDDINGS_PATH.parent)
+    print(f"[GeoMania] Reference embeddings : DOWNLOADED")
+    print(f"[GeoMania] Path                 : {downloaded}")
+    return downloaded
