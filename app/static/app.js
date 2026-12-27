@@ -12,17 +12,8 @@ const result = $('result');
 
 let selectedFile = null;
 let busy = false;
-let marker = null;
-
-// Map is visible from the start; if Leaflet could not load, the rest still works.
 let map = null;
-if (window.L) {
-    map = L.map('map', { zoomControl: false, worldCopyJump: true }).setView([25, 20], 2);
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors'
-    }).addTo(map);
-}
+let marker = null;
 
 function showError(message) {
     errorMessage.textContent = message;
@@ -40,10 +31,7 @@ function setBusy(value) {
 function clearResult() {
     errorMessage.hidden = true;
     result.hidden = true;
-    if (marker) {
-        marker.remove();
-        marker = null;
-    }
+    document.body.classList.remove('has-result');
 }
 
 function handleFile(file) {
@@ -89,7 +77,6 @@ function showUpload() {
     selectedFile = null;
     preview.hidden = true;
     dropZone.hidden = false;
-    if (map) map.flyTo([25, 20], 2);
 }
 
 resetBtn.addEventListener('click', showUpload);
@@ -127,17 +114,33 @@ function showResult({ latitude, longitude }) {
     $('res-lon').textContent = longitude.toFixed(5);
     $('osm-link').href =
         `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=12/${latitude}/${longitude}`;
-    result.hidden = false;
 
-    if (!map) return;
-    const icon = L.divIcon({
-        className: 'pin',
-        html: '<span></span>',
-        iconSize: [28, 28],
-        iconAnchor: [14, 34] // tip of the rotated pin
-    });
-    marker = L.marker([latitude, longitude], { icon }).addTo(map);
-    map.flyTo([latitude, longitude], 10);
+    // Show the card first: Leaflet needs a visible element to size itself.
+    result.hidden = false;
+    document.body.classList.add('has-result');
+    showOnMap([latitude, longitude]);
+
+    if (window.matchMedia('(max-width: 860px)').matches) {
+        result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+}
+
+// If Leaflet could not load, the coordinates and buttons still work.
+function showOnMap(position) {
+    if (!window.L) return;
+    if (!map) {
+        map = L.map('map', { zoomControl: false });
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        marker = L.marker(position, {
+            icon: L.divIcon({ className: 'marker', html: '<span></span>', iconSize: [18, 18] })
+        }).addTo(map);
+    }
+    map.invalidateSize();
+    map.setView(position, 6, { animate: false });
+    marker.setLatLng(position);
 }
 
 $('copy-btn').addEventListener('click', async (e) => {

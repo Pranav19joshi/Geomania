@@ -3,60 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
     <title>Geomania</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-    <link rel="stylesheet" href="/static/style.css?v=2">
+    <link rel="stylesheet" href="/static/style.css?v=3">
 </head>
 <body>
-    <aside class="sidebar">
-        <header>
-            <span class="logo" aria-hidden="true"></span>
-            <div>
-                <h1>Geomania</h1>
-                <p>Where was this photo taken?</p>
-            </div>
-        </header>
-
-        <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.webp" hidden>
-
-        <button type="button" id="drop-zone" class="drop-zone">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+    <header>
+        <h1>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5"/>
+                <path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/>
             </svg>
-            <strong>Drop a street photo</strong>
-            <span>or click to browse<br>JPG, PNG or WEBP</span>
-        </button>
+            Geomania
+        </h1>
+        <p>Discover the location of any photograph</p>
+    </header>
 
-        <section id="preview" hidden>
-            <figure id="photo">
-                <img id="image-preview" alt="Selected photo">
-            </figure>
-            <div class="actions">
-                <button type="button" id="predict-btn" class="btn btn-primary">Find location</button>
-                <button type="button" id="reset-btn" class="btn">New photo</button>
+    <main>
+        <section class="card photo-card">
+            <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.webp" hidden>
+
+            <button type="button" id="drop-zone" class="drop-zone">
+                <span class="drop-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+                    </svg>
+                </span>
+                <strong>Drag &amp; drop a photo</strong>
+                <span>or <em>click to browse</em></span>
+                <small>JPG, PNG or WEBP</small>
+            </button>
+
+            <div id="preview" class="preview" hidden>
+                <figure id="photo">
+                    <img id="image-preview" alt="Selected photo">
+                </figure>
+                <div class="actions">
+                    <button type="button" id="predict-btn" class="btn btn-primary">Find location</button>
+                    <button type="button" id="reset-btn" class="btn">New photo</button>
+                </div>
             </div>
+
+            <p id="error-message" class="error" role="alert" hidden></p>
         </section>
 
-        <p id="error-message" class="error" role="alert" hidden></p>
-
-        <section id="result" class="result" aria-live="polite" hidden>
-            <h2>Best guess</h2>
-            <dl>
-                <div><dt>Latitude</dt><dd id="res-lat"></dd></div>
-                <div><dt>Longitude</dt><dd id="res-lon"></dd></div>
-            </dl>
-            <div class="actions">
-                <button type="button" id="copy-btn" class="btn">Copy</button>
-                <a id="osm-link" class="btn" target="_blank" rel="noopener">Open in OpenStreetMap</a>
+        <section id="result" class="card result-card" aria-live="polite" hidden>
+            <div id="map"></div>
+            <div class="result-bar">
+                <dl>
+                    <div><dt>Latitude</dt><dd id="res-lat"></dd></div>
+                    <div><dt>Longitude</dt><dd id="res-lon"></dd></div>
+                </dl>
+                <div class="actions">
+                    <button type="button" id="copy-btn" class="btn">Copy</button>
+                    <a id="osm-link" class="btn" target="_blank" rel="noopener">Open map</a>
+                </div>
             </div>
         </section>
+    </main>
 
-        <footer>This is an AI estimate and can be far off.</footer>
-    </aside>
-
-    <main id="map" aria-label="Map"></main>
+    <footer>This is an AI estimate and can be far off.</footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    <script src="/static/app.js?v=2"></script>
+    <script src="/static/app.js?v=3"></script>
 </body>
 </html>
